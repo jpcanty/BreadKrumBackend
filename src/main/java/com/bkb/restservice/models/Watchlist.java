@@ -21,7 +21,7 @@ public class Watchlist {
 
    private Instant updatedAt;
 
-   public record WatchlistRecord(String id, String name, String accountId, List<Asset> assets, boolean enabled,
+   public record WatchlistRecord(String id, String name, String accountId, List<AssetRecord> assets, boolean enabled,
          String createdAt, String updatedAt) {
    }
 

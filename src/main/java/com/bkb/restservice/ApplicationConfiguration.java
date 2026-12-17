@@ -15,7 +15,8 @@ public class ApplicationConfiguration {
 
     public static final String ALPACA_OBJECT_MAPPER = "alpaca_object_mapper";
     public static final String BACK4APP_OBJECT_MAPPER = "back4app_object_mapper";
-    public static final String SQLITE_RESPOSITORY = "sqlite_repository";
+    public static final String SQLITE_WATCHLIST_RESPOSITORY = "sqlite_watchlist_repository";
+    public static final String SQLITE_ASSET_RESPOSITORY = "sqlite_asset_repository";
     @Bean
     public RestClient restClient() {
         return RestClient.builder().build();

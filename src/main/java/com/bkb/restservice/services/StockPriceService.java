@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.bkb.restservice.ApplicationConfiguration;
 import com.bkb.restservice.clients.AlpacaClient;
-import com.bkb.restservice.models.Asset;
+import com.bkb.restservice.models.AssetRecord;
 import com.bkb.restservice.models.PriceHistory;
 import com.bkb.restservice.models.StockPrice;
 import com.bkb.restservice.models.Watchlist.WatchlistRecord;
@@ -33,12 +33,12 @@ public class StockPriceService {
     }
 
     public WatchlistRecord hydrateStockPrice(WatchlistRecord watchlistWithAssets) {
-        Set<String> assetSymbols = watchlistWithAssets.assets().stream().map(Asset::symbol)
+        Set<String> assetSymbols = watchlistWithAssets.assets().stream().map(AssetRecord::symbol)
                 .collect(Collectors.toSet());
         StockPrice stockPrice = getStockPriceHistoryBySymbols(assetSymbols, "1D")
                 .toCompletableFuture()
                 .join();
-        List<Asset> newAssets = watchlistWithAssets.assets().stream()
+        List<AssetRecord> newAssets = watchlistWithAssets.assets().stream()
                 .map(asset -> {
                     return StockPriceService.stockPriceAsset(asset, stockPrice);
                 })
@@ -56,7 +56,7 @@ public class StockPriceService {
     }
 
 
-    public static Asset stockPriceAsset(Asset asset, StockPrice stockPrice) {
+    public static AssetRecord stockPriceAsset(AssetRecord asset, StockPrice stockPrice) {
         PriceHistory[] priceHistory = stockPrice.bars().get(asset.symbol());
         double price = getPrice(stockPrice.bars(), asset.symbol());
         double pct = 0.0;
@@ -65,7 +65,7 @@ public class StockPriceService {
             double open = Double.parseDouble(priceHistory[0].o());
             pct = calculatePct(close, open);
         }
-        return new Asset(asset.id(), asset.symbol(), asset.name(), price, pct);
+        return new AssetRecord(asset.id(), asset.symbol(), asset.name(), price, pct);
     }
 
     private static double getPrice(Map<String, PriceHistory[]> bars, String symbol) {

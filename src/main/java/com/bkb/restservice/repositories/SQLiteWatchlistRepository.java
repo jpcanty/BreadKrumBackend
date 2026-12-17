@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Component(ApplicationConfiguration.SQLITE_RESPOSITORY)
+@Component(ApplicationConfiguration.SQLITE_WATCHLIST_RESPOSITORY)
 public interface SQLiteWatchlistRepository extends WatchlistRepository, JpaRepository<Watchlist, String> {
     @Override
     @Modifying

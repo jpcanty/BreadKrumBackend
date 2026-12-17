@@ -17,7 +17,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import com.bkb.restservice.ApplicationConfiguration;
-import com.bkb.restservice.models.Asset;
+import com.bkb.restservice.models.AssetRecord;
 import com.bkb.restservice.models.Watchlist.WatchlistRecord;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -138,7 +138,7 @@ public class Back4AppClient {
     }
 
     private static Map<String, Object> buildWatchlistBody(WatchlistRecord watchlist) {
-        List<Asset> assets = watchlist.assets();
+        List<AssetRecord> assets = watchlist.assets();
         Map<String, Object> theBody = new HashMap<>();
         theBody.put("name", watchlist.name());
         theBody.put("enabled", false);

@@ -28,7 +28,7 @@ public class WatchlistService {
     @Autowired
     private Back4AppClient back4AppClient;
     @Autowired
-    @Qualifier(ApplicationConfiguration.SQLITE_RESPOSITORY)
+    @Qualifier(ApplicationConfiguration.SQLITE_WATCHLIST_RESPOSITORY)
     private WatchlistRepository watchlistRepository;
 
     public CompletionStage<List<WatchlistRecord>> getEnabledWatchlists() {
