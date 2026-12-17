@@ -1,7 +1,9 @@
 package com.bkb.restservice.controllers;
 
 import java.util.List;
+import java.util.ArrayList;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.CompletableFuture;
 
 import com.bkb.restservice.models.Watchlist.WatchlistRecord;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.bkb.restservice.models.Back4AppWatchlist;
 import com.bkb.restservice.models.StockPrice;
+import com.bkb.restservice.models.AlpacaWatchlistWithAssets;
 import com.bkb.restservice.services.StockPriceService;
 import com.bkb.restservice.services.WatchlistService;
 import com.fasterxml.jackson.core.JsonProcessingException;
