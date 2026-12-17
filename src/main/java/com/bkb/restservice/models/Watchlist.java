@@ -33,7 +33,7 @@ public class Watchlist {
 
    public static WatchlistRecord toRecord(AlpacaWatchlist alpacaWatchlist) {
       return new WatchlistRecord(alpacaWatchlist.id(), alpacaWatchlist.name(), alpacaWatchlist.accountId(), List.of(),
-            true, cleanTime(alpacaWatchlist.createdAt().toString()),
+            false, cleanTime(alpacaWatchlist.createdAt().toString()),
             cleanTime(alpacaWatchlist.updatedAt().toString()));
    }
 
