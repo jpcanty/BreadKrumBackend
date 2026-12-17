@@ -37,6 +37,12 @@ public class Watchlist {
             cleanTime(alpacaWatchlist.updatedAt().toString()));
    }
 
+   public static WatchlistRecord toRecord(AlpacaWatchlistWithAssets alpacaWatchlist) {
+      return new WatchlistRecord(alpacaWatchlist.id(), alpacaWatchlist.name(), alpacaWatchlist.accountId(), alpacaWatchlist.assets(),
+            true, cleanTime(alpacaWatchlist.createdAt().toString()),
+            cleanTime(alpacaWatchlist.updatedAt().toString()));
+   }
+
    public static String cleanTime(String time) {
       if (!time.contains(".")) {
          return removeTandZ(time.replace("Z", ".0Z"));

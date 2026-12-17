@@ -5,10 +5,11 @@ import java.util.ArrayList;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.CompletableFuture;
 
-import com.bkb.restservice.models.Watchlist.WatchlistRecord;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import com.bkb.restservice.models.Watchlist.WatchlistRecord;
+import com.bkb.restservice.models.Watchlist;
 import com.bkb.restservice.models.Back4AppWatchlist;
 import com.bkb.restservice.models.StockPrice;
 import com.bkb.restservice.models.AlpacaWatchlistWithAssets;
@@ -85,7 +86,7 @@ public class WatchlistController {
     }
 
     @GetMapping("watchlist/enabled/asset")
-    public CompletionStage<List<AlpacaWatchlistWithAssets>> getWatchlistWithAssetPrice() {
+    public CompletionStage<List<AlpacaWatchlistWithAssets>> getWatchlistWithAsset() {
         return watchlistService.getEnabledWatchlists().thenCompose(watchlists -> {
             List<CompletionStage<AlpacaWatchlistWithAssets>> futures = watchlists.stream()
                     .map(WatchlistRecord::id)
@@ -97,17 +98,17 @@ public class WatchlistController {
     }
     
 
-    // @GetMapping("watchlist/asset/price")
-    // public CompletionStage<StockPrice> getWatchlistWithAssetPrice() {
-    //     return watchlistService.getEnabledWatchlists().thenCompose(watchlists -> {
-    //         List<CompletionStage<Void>> futures = watchlists.stream()
-    //                 .map(Watchlist::toRecord)
-    //                 .map(this::postWatchlist).toList();
+    @GetMapping("watchlist/asset/price")
+    public CompletionStage<List<WatchlistRecord>> getWatchlistWithAssetPrice() {
+        return getWatchlistWithAsset().thenCompose(watchlists -> {
+            List<CompletionStage<WatchlistRecord>> futures = watchlists.stream()
+                    .map(Watchlist::toRecord)
+                    .map(stockPriceService::hydrateStockPrice)
+                    .toList();
 
-    //         return CompletableFuture
-    //                 .allOf(futures.toArray(new CompletableFuture[0]));
-    //     });
-    // }
+            return combine(futures);
+        });
+    }
 
     private WatchlistRecord buildWatchlistRequestEntity(String entity) {
         try {

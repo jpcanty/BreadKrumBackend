@@ -32,27 +32,27 @@ public class StockPriceService {
         return getStockPriceHistoryBySymbol2(symbol, timeframe);
     }
 
-    public WatchlistRecord hydrateStockPrice(WatchlistRecord watchlistWithAssets) {
+    public CompletionStage<WatchlistRecord> hydrateStockPrice(WatchlistRecord watchlistWithAssets) {
         Set<String> assetSymbols = watchlistWithAssets.assets().stream().map(Asset::symbol)
                 .collect(Collectors.toSet());
-        StockPrice stockPrice = getStockPriceHistoryBySymbols(assetSymbols, "1D")
-                .toCompletableFuture()
-                .join();
-        List<Asset> newAssets = watchlistWithAssets.assets().stream()
+
+        return getStockPriceHistoryBySymbols(assetSymbols, "1D").thenApply(stockPrices -> {
+                List<Asset> newAssets = watchlistWithAssets.assets().stream()
                 .map(asset -> {
-                    return StockPriceService.stockPriceAsset(asset, stockPrice);
+                    return stockPriceAsset(asset, stockPrices);
                 })
                 .toList();
 
-        WatchlistRecord newWatchlist = new WatchlistRecord(
-                watchlistWithAssets.id(),
-                watchlistWithAssets.name(),
-                watchlistWithAssets.accountId(),
-                newAssets,
-                true           ,
-            watchlistWithAssets.createdAt(),
-        watchlistWithAssets.updatedAt() );
-        return newWatchlist;
+                WatchlistRecord newWatchlist = new WatchlistRecord(
+                        watchlistWithAssets.id(),
+                        watchlistWithAssets.name(),
+                        watchlistWithAssets.accountId(),
+                        newAssets,
+                        true           ,
+                    watchlistWithAssets.createdAt(),
+                watchlistWithAssets.updatedAt() );
+                return newWatchlist;
+        });
     }
 
 
