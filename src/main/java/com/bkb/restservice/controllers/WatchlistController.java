@@ -81,6 +81,31 @@ public class WatchlistController {
         return stockPriceService.getStockPriceHistoryBySymbol(symbol, timeframe);
     }
 
+    @GetMapping("watchlist/enabled/asset")
+    public CompletionStage<List<AlpacaWatchlistWithAssets>> getWatchlistWithAssetPrice() {
+        return watchlistService.getEnabledWatchlists().thenCompose(watchlists -> {
+            List<CompletionStage<AlpacaWatchlistWithAssets>> futures = watchlists.stream()
+                    .map(WatchlistRecord::id)
+                    .map(watchlistService::getAlpacaWatchlistById)
+                    .toList();
+
+            return combine(futures);
+        });
+    }
+    
+
+    // @GetMapping("watchlist/asset/price")
+    // public CompletionStage<StockPrice> getWatchlistWithAssetPrice() {
+    //     return watchlistService.getEnabledWatchlists().thenCompose(watchlists -> {
+    //         List<CompletionStage<Void>> futures = watchlists.stream()
+    //                 .map(Watchlist::toRecord)
+    //                 .map(this::postWatchlist).toList();
+
+    //         return CompletableFuture
+    //                 .allOf(futures.toArray(new CompletableFuture[0]));
+    //     });
+    // }
+
     private WatchlistRecord buildWatchlistRequestEntity(String entity) {
         try {
             return objectMapper.readValue(entity, WatchlistRecord.class);
@@ -91,4 +116,25 @@ public class WatchlistController {
             throw new RuntimeException("Unable to parse watchlist");
         }
     }
+
+    public static <T> CompletionStage<List<T>> combine(List<CompletionStage<T>> stages) {
+    if (stages.isEmpty()) {
+        return CompletableFuture.completedFuture(new ArrayList<>());
+    }
+
+    if (stages.size() == 1) {
+        return stages.get(0).thenApply(List::of);
+    }
+
+    int mid = stages.size() / 2;
+
+    return combine(stages.subList(0, mid))
+            .thenCombine(
+                    combine(stages.subList(mid, stages.size())),
+                    (left, right) -> {
+                        left.addAll(right);
+                        return left;
+                    }
+            );
+    }   
 }
